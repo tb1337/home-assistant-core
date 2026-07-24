@@ -90,9 +90,7 @@ async def test_update_sensor_state_on_error(
 
     # recover from not auth errors
     mock_paperless.remote_version = AsyncMock(
-        return_value=RemoteVersion.create_with_data(
-            mock_paperless, data=mock_remote_version_data, fetched=True
-        )
+        return_value=RemoteVersion.model_validate(mock_remote_version_data)
     )
 
     freezer.tick(SCAN_INTERVAL)
@@ -117,9 +115,7 @@ async def test_update_sensor_version_unavailable(
 
     # set version unavailable
     mock_paperless.remote_version = AsyncMock(
-        return_value=RemoteVersion.create_with_data(
-            mock_paperless, data=mock_remote_version_data_unavailable, fetched=True
-        )
+        return_value=RemoteVersion.model_validate(mock_remote_version_data_unavailable)
     )
 
     freezer.tick(SCAN_INTERVAL)

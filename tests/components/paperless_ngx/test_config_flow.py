@@ -4,11 +4,11 @@ from collections.abc import Generator
 from unittest.mock import AsyncMock
 
 from pypaperless.exceptions import (
+    ForbiddenError,
+    InactiveOrDeletedError,
     InitializationError,
+    InvalidTokenError,
     PaperlessConnectionError,
-    PaperlessForbiddenError,
-    PaperlessInactiveOrDeletedError,
-    PaperlessInvalidTokenError,
 )
 import pytest
 
@@ -102,9 +102,9 @@ async def test_full_reconfigure_flow(
     ("side_effect", "expected_error"),
     [
         (PaperlessConnectionError(), {CONF_URL: "cannot_connect"}),
-        (PaperlessInvalidTokenError(), {CONF_API_KEY: "invalid_api_key"}),
-        (PaperlessInactiveOrDeletedError(), {CONF_API_KEY: "user_inactive_or_deleted"}),
-        (PaperlessForbiddenError(), {CONF_API_KEY: "forbidden"}),
+        (InvalidTokenError(), {CONF_API_KEY: "invalid_api_key"}),
+        (InactiveOrDeletedError(), {CONF_API_KEY: "user_inactive_or_deleted"}),
+        (ForbiddenError(), {CONF_API_KEY: "forbidden"}),
         (InitializationError(), {CONF_URL: "cannot_connect"}),
         (Exception("BOOM!"), {"base": "unknown"}),
     ],
@@ -144,9 +144,9 @@ async def test_config_flow_error_handling(
     ("side_effect", "expected_error"),
     [
         (PaperlessConnectionError(), {CONF_URL: "cannot_connect"}),
-        (PaperlessInvalidTokenError(), {CONF_API_KEY: "invalid_api_key"}),
-        (PaperlessInactiveOrDeletedError(), {CONF_API_KEY: "user_inactive_or_deleted"}),
-        (PaperlessForbiddenError(), {CONF_API_KEY: "forbidden"}),
+        (InvalidTokenError(), {CONF_API_KEY: "invalid_api_key"}),
+        (InactiveOrDeletedError(), {CONF_API_KEY: "user_inactive_or_deleted"}),
+        (ForbiddenError(), {CONF_API_KEY: "forbidden"}),
         (InitializationError(), {CONF_URL: "cannot_connect"}),
         (Exception("BOOM!"), {"base": "unknown"}),
     ],
@@ -181,9 +181,9 @@ async def test_reauth_flow_error_handling(
     ("side_effect", "expected_error"),
     [
         (PaperlessConnectionError(), {CONF_URL: "cannot_connect"}),
-        (PaperlessInvalidTokenError(), {CONF_API_KEY: "invalid_api_key"}),
-        (PaperlessInactiveOrDeletedError(), {CONF_API_KEY: "user_inactive_or_deleted"}),
-        (PaperlessForbiddenError(), {CONF_API_KEY: "forbidden"}),
+        (InvalidTokenError(), {CONF_API_KEY: "invalid_api_key"}),
+        (InactiveOrDeletedError(), {CONF_API_KEY: "user_inactive_or_deleted"}),
+        (ForbiddenError(), {CONF_API_KEY: "forbidden"}),
         (InitializationError(), {CONF_URL: "cannot_connect"}),
         (Exception("BOOM!"), {"base": "unknown"}),
     ],

@@ -1,12 +1,12 @@
 """The Paperless-ngx integration."""
 
-from pypaperless import Paperless
+from pypaperless import PaperlessClient
 from pypaperless.exceptions import (
+    ForbiddenError,
+    InactiveOrDeletedError,
     InitializationError,
+    InvalidTokenError,
     PaperlessConnectionError,
-    PaperlessForbiddenError,
-    PaperlessInactiveOrDeletedError,
-    PaperlessInvalidTokenError,
 )
 
 from homeassistant.const import CONF_API_KEY, CONF_URL, CONF_VERIFY_SSL, Platform
@@ -16,7 +16,7 @@ from homeassistant.exceptions import (
     ConfigEntryError,
     ConfigEntryNotReady,
 )
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.httpx_client import get_async_client
 
 from .const import DOMAIN, LOGGER
 from .coordinator import (
@@ -64,13 +64,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: PaperlessConfigEntry) -
 async def _get_paperless_api(
     hass: HomeAssistant,
     entry: PaperlessConfigEntry,
-) -> Paperless:
+) -> PaperlessClient:
     """Create and initialize paperless-ngx API."""
 
-    api = Paperless(
+    api = PaperlessClient(
         entry.data[CONF_URL],
         entry.data[CONF_API_KEY],
-        session=async_get_clientsession(hass, entry.data.get(CONF_VERIFY_SSL, True)),
+        client=get_async_client(hass, entry.data.get(CONF_VERIFY_SSL, True)),
     )
 
     try:
@@ -81,17 +81,17 @@ async def _get_paperless_api(
             translation_domain=DOMAIN,
             translation_key="cannot_connect",
         ) from err
-    except PaperlessInvalidTokenError as err:
+    except InvalidTokenError as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN,
             translation_key="invalid_api_key",
         ) from err
-    except PaperlessInactiveOrDeletedError as err:
+    except InactiveOrDeletedError as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN,
             translation_key="user_inactive_or_deleted",
         ) from err
-    except PaperlessForbiddenError as err:
+    except ForbiddenError as err:
         raise ConfigEntryError(
             translation_domain=DOMAIN,
             translation_key="forbidden",

@@ -2,10 +2,10 @@
 
 from freezegun.api import FrozenDateTimeFactory
 from pypaperless.exceptions import (
+    ForbiddenError,
+    InactiveOrDeletedError,
+    InvalidTokenError,
     PaperlessConnectionError,
-    PaperlessForbiddenError,
-    PaperlessInactiveOrDeletedError,
-    PaperlessInvalidTokenError,
 )
 from pypaperless.models import Statistic
 import pytest
@@ -57,9 +57,7 @@ async def test_statistic_sensor_state(
 
     # update to 420 documents
     mock_paperless.statistics = AsyncMock(
-        return_value=Statistic.create_with_data(
-            mock_paperless, data=mock_statistic_data_update, fetched=True
-        )
+        return_value=Statistic.model_validate(mock_statistic_data_update)
     )
 
     freezer.tick(UPDATE_INTERVAL_STATISTICS)
@@ -74,10 +72,10 @@ async def test_statistic_sensor_state(
 @pytest.mark.parametrize(
     ("error_cls", "assert_state"),
     [
-        (PaperlessForbiddenError, "420"),
+        (ForbiddenError, "420"),
         (PaperlessConnectionError, "420"),
-        (PaperlessInactiveOrDeletedError, STATE_UNAVAILABLE),
-        (PaperlessInvalidTokenError, STATE_UNAVAILABLE),
+        (InactiveOrDeletedError, STATE_UNAVAILABLE),
+        (InvalidTokenError, STATE_UNAVAILABLE),
     ],
 )
 async def test__statistic_sensor_state_on_error(
@@ -101,9 +99,7 @@ async def test__statistic_sensor_state_on_error(
 
     # recover from not auth errors
     mock_paperless.statistics = AsyncMock(
-        return_value=Statistic.create_with_data(
-            mock_paperless, data=mock_statistic_data_update, fetched=True
-        )
+        return_value=Statistic.model_validate(mock_statistic_data_update)
     )
 
     freezer.tick(UPDATE_INTERVAL_STATISTICS)

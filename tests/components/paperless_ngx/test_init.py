@@ -3,11 +3,11 @@
 from unittest.mock import AsyncMock
 
 from pypaperless.exceptions import (
+    ForbiddenError,
+    InactiveOrDeletedError,
     InitializationError,
+    InvalidTokenError,
     PaperlessConnectionError,
-    PaperlessForbiddenError,
-    PaperlessInactiveOrDeletedError,
-    PaperlessInvalidTokenError,
 )
 import pytest
 
@@ -40,7 +40,7 @@ async def test_load_config_status_forbidden(
     mock_paperless: AsyncMock,
 ) -> None:
     """Test loading and unloading the integration."""
-    mock_paperless.status.side_effect = PaperlessForbiddenError
+    mock_paperless.status.side_effect = ForbiddenError
 
     await setup_integration(hass, mock_config_entry)
 
@@ -56,13 +56,13 @@ async def test_load_config_status_forbidden(
     ("side_effect", "expected_state", "expected_error_key"),
     [
         (PaperlessConnectionError(), ConfigEntryState.SETUP_RETRY, "cannot_connect"),
-        (PaperlessInvalidTokenError(), ConfigEntryState.SETUP_ERROR, "invalid_api_key"),
+        (InvalidTokenError(), ConfigEntryState.SETUP_ERROR, "invalid_api_key"),
         (
-            PaperlessInactiveOrDeletedError(),
+            InactiveOrDeletedError(),
             ConfigEntryState.SETUP_ERROR,
             "user_inactive_or_deleted",
         ),
-        (PaperlessForbiddenError(), ConfigEntryState.SETUP_ERROR, "forbidden"),
+        (ForbiddenError(), ConfigEntryState.SETUP_ERROR, "forbidden"),
         (InitializationError(), ConfigEntryState.SETUP_RETRY, "cannot_connect"),
     ],
 )

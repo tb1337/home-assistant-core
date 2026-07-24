@@ -51,18 +51,18 @@ def mock_paperless(
     mock_status_data: MagicMock,
     mock_remote_version_data: MagicMock,
 ) -> Generator[AsyncMock]:
-    """Mock the pypaperless.Paperless client."""
+    """Mock the pypaperless.PaperlessClient client."""
     with (
         patch(
-            "homeassistant.components.paperless_ngx.coordinator.Paperless",
+            "homeassistant.components.paperless_ngx.coordinator.PaperlessClient",
             autospec=True,
         ) as paperless_mock,
         patch(
-            "homeassistant.components.paperless_ngx.config_flow.Paperless",
+            "homeassistant.components.paperless_ngx.config_flow.PaperlessClient",
             new=paperless_mock,
         ),
         patch(
-            "homeassistant.components.paperless_ngx.Paperless",
+            "homeassistant.components.paperless_ngx.PaperlessClient",
             new=paperless_mock,
         ),
     ):
@@ -72,19 +72,13 @@ def mock_paperless(
         paperless.host_version = "2.3.0"
         paperless.initialize.return_value = None
         paperless.statistics = AsyncMock(
-            return_value=Statistic.create_with_data(
-                paperless, data=mock_statistic_data, fetched=True
-            )
+            return_value=Statistic.model_validate(mock_statistic_data)
         )
         paperless.status = AsyncMock(
-            return_value=Status.create_with_data(
-                paperless, data=mock_status_data, fetched=True
-            )
+            return_value=Status.model_validate(mock_status_data)
         )
         paperless.remote_version = AsyncMock(
-            return_value=RemoteVersion.create_with_data(
-                paperless, data=mock_remote_version_data, fetched=True
-            )
+            return_value=RemoteVersion.model_validate(mock_remote_version_data)
         )
 
         yield paperless

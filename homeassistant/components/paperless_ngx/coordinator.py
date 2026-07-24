@@ -5,12 +5,12 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import override
 
-from pypaperless import Paperless
+from pypaperless import PaperlessClient
 from pypaperless.exceptions import (
+    ForbiddenError,
+    InactiveOrDeletedError,
+    InvalidTokenError,
     PaperlessConnectionError,
-    PaperlessForbiddenError,
-    PaperlessInactiveOrDeletedError,
-    PaperlessInvalidTokenError,
 )
 from pypaperless.models import Statistic, Status
 
@@ -44,7 +44,7 @@ class PaperlessCoordinator[DataT](DataUpdateCoordinator[DataT]):
         self,
         hass: HomeAssistant,
         entry: PaperlessConfigEntry,
-        api: Paperless,
+        api: PaperlessClient,
         name: str,
         update_interval: timedelta,
     ) -> None:
@@ -69,17 +69,17 @@ class PaperlessCoordinator[DataT](DataUpdateCoordinator[DataT]):
                 translation_domain=DOMAIN,
                 translation_key="cannot_connect",
             ) from err
-        except PaperlessInvalidTokenError as err:
+        except InvalidTokenError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN,
                 translation_key="invalid_api_key",
             ) from err
-        except PaperlessInactiveOrDeletedError as err:
+        except InactiveOrDeletedError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN,
                 translation_key="user_inactive_or_deleted",
             ) from err
-        except PaperlessForbiddenError as err:
+        except ForbiddenError as err:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="forbidden",
@@ -97,7 +97,7 @@ class PaperlessStatisticCoordinator(PaperlessCoordinator[Statistic]):
         self,
         hass: HomeAssistant,
         entry: PaperlessConfigEntry,
-        api: Paperless,
+        api: PaperlessClient,
     ) -> None:
         """Initialize Paperless-ngx status coordinator."""
         super().__init__(
@@ -121,7 +121,7 @@ class PaperlessStatusCoordinator(PaperlessCoordinator[Status]):
         self,
         hass: HomeAssistant,
         entry: PaperlessConfigEntry,
-        api: Paperless,
+        api: PaperlessClient,
     ) -> None:
         """Initialize Paperless-ngx status coordinator."""
         super().__init__(

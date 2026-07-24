@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import override
 
 from pypaperless.models import Statistic, Status
-from pypaperless.models.common import StatusType
+from pypaperless.models.status import StatusType
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
